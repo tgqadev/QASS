@@ -23,7 +23,41 @@
 <script>
         let client;
 
-        function initClient() {
+function initClient() {
+client = google.accounts.oauth2.initTokenClient({
+    client_id: '608362151479-uudmk9ol6dctv97envadctdikteln6lj.apps.googleusercontent.com',
+    scope: [
+        'https://www.googleapis.com/auth/gmail.send',
+        'https://www.googleapis.com/auth/drive',
+        'https://www.googleapis.com/auth/spreadsheets',
+        'https://www.googleapis.com/auth/userinfo.email'
+    ].join(' '),
+    prompt: 'select_account',
+    callback: async (resp) => {
+        if (resp.access_token) {
+            const user = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${resp.access_token}` }
+            }).then(r => r.json());
+
+            const expiresInMs = (resp.expires_in || 3600) * 1000;
+            const expiryTime = Date.now() + expiresInMs;
+
+            if (window.opener) {
+                window.opener.postMessage({
+                    type: 'GMAIL_AUTH_SUCCESS',
+                    token: resp.access_token,
+                    email: user.email,
+                    expiry: expiryTime
+                }, '*');
+                window.close();
+            }
+        }
+    }
+});
+            document.getElementById('btn').style.display = 'block';
+        }
+
+        function initClientx() {
             client = google.accounts.oauth2.initTokenClient({
                 client_id: '608362151479-uudmk9ol6dctv97envadctdikteln6lj.apps.googleusercontent.com',
                 scope: [
